@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>75 HARD Challenge Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF3B30;
+            --primary-dark: #D32F2F;
+            --secondary: #1A1A1A;
+            --bg: #0A0A0A;
+            --surface: #1E1E1E;
+            --text: #FFFFFF;
+            --text-dim: #AAAAAA;
+            --success: #34C759;
+            --warning: #FF9500;
+            --border: #333333;
+        }
+
+        body {
+            font-family: 'Work Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--secondary) 0%, #000 100%);
+            border-bottom: 3px solid var(--primary);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 59, 48, 0.03) 10px,
+                    rgba(255, 59, 48, 0.03) 20px
+                );
+            pointer-events: none;
+        }
+
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            letter-spacing: 0.1em;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(255, 59, 48, 0.5);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+            animation: slideDown 0.6s ease;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Progress Overview */
+        .progress-overview {
+            background: var(--surface);
+            margin: 2rem;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #2A2A2A 0%, #1A1A1A 100%);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 59, 48, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .progress-bar-container {
+            margin-top: 1.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #2A2A2A;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--warning) 100%);
+            border-radius: 6px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+        }
+
+        /* Daily Checklist */
+        .daily-section {
+            margin: 0 2rem 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--text);
+            letter-spacing: 0.05em;
+        }
+
+        .current-day-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(255, 59, 48, 0.4);
+        }
+
+        .checklist-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 1.25rem;
+            background: #2A2A2A;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .task-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .task-item.completed {
+            background: linear-gradient(135deg, rgba(52, 199, 89, 0.15) 0%, rgba(52, 199, 89, 0.05) 100%);
+            border-color: var(--success);
+        }
+
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--border);
+            border-radius: 6px;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .task-item.completed .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed .checkbox::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .task-description {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 59, 48, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 59, 48, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #2A2A2A;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: #333;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--warning);
+            border: 2px solid var(--warning);
+        }
+
+        .btn-danger:hover {
+            background: var(--warning);
+            color: var(--bg);
+        }
+
+        /* History Section */
+        .history-section {
+            margin: 0 2rem 2rem;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .day-box {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            background: #2A2A2A;
+        }
+
+        .day-box.completed {
+            background: linear-gradient(135deg, var(--success) 0%, #2AAD4E 100%);
+            border-color: var(--success);
+            box-shadow: 0 2px 10px rgba(52, 199, 89, 0.3);
+        }
+
+        .day-box.current {
+            border-color: var(--primary);
+            border-width: 3px;
+            box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+        }
+
+        .day-box.missed {
+            background: rgba(255, 149, 0, 0.2);
+            border-color: var(--warning);
+        }
+
+        .day-box:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .day-number {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid var(--primary);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-header {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Info Section */
+        .info-section {
+            margin: 0 2rem 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-item h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .info-item ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-item li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-dim);
+        }
+
+        .info-item li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 3rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Success Animation */
+        .success-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            z-index: 2000;
+            pointer-events: none;
+            animation: successPop 1s ease-out forwards;
+        }
+
+        @keyframes successPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1) translateY(-100px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>75 HARD</h1>
+            <div class="subtitle">Mental Toughness Challenge</div>
+        </header>
+
+        <!-- Progress Overview -->
+        <section class="progress-overview">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Current Day</div>
+                    <div class="stat-value" id="currentDay">1</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Days Completed</div>
+                    <div class="stat-value" id="daysCompleted">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Current Streak</div>
+                    <div class="stat-value" id="currentStreak">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Completion Rate</div>
+                    <div class="stat-value" id="completionRate">0%</div>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-label">
+                    <span>Overall Progress</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Checklist -->
+        <section class="daily-section">
+            <div class="section-header">
+                <h2 class="section-title">Today's Tasks</h2>
+                <div class="current-day-badge">Day <span id="dayBadge">1</span></div>
+            </div>
+
+            <div class="checklist-card">
+                <div class="task-list" id="taskList">
+                    <!-- Tasks will be generated here -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="completeDay">Complete Day</button>
+                    <button class="btn btn-secondary" id="viewInfo">View Program Info</button>
+                    <button class="btn btn-danger" id="resetChallenge">Reset Challenge</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section class="history-section">
+            <h2 class="section-title">75-Day Journey</h2>
+            <div class="history-grid" id="historyGrid">
+                <!-- Day boxes will be generated here -->
+            </div>
+        </section>
+
+        <!-- Info Section -->
+        <section class="info-section" id="infoSection" style="display: none;">
+            <h2 class="section-title">The 75 Hard Rules</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h3>Daily Requirements</h3>
+                    <ul>
+                        <li>Follow a diet (no cheat meals or alcohol)</li>
+                        <li>Two 45-minute workouts (one must be outdoors)</li>
+                        <li>Drink 1 gallon of water</li>
+                        <li>Read 10 pages of non-fiction</li>
+                        <li>Take a progress photo</li>
+                    </ul>
+                </div>
+                <div class="info-item">
+                    <h3>Important Notes</h3>
+                    <ul>
+                        <li>No rest days for 75 consecutive days</li>
+                        <li>Miss one task = restart from Day 1</li>
+                        <li>Both workouts must be 45 minutes minimum</li>
+                        <li>One workout MUST be outside (no excuses)</li>
+                        <li>Track everything daily</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 75 Hard Challenge Tracker | Built for Mental Toughness</p>
+            <p style="margin-top: 0.5rem; font-size: 0.875rem;">Your progress is saved locally in your browser</p>
+        </footer>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Confirm Action</div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+                <button class="btn btn-primary" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Structure
+        const tasks = [
+            {
+                id: 'diet',
+                title: 'Follow Your Diet',
+                description: 'No cheat meals, no alcohol - 100% adherence'
+            },
+            {
+                id: 'workout1',
+                title: 'Workout #1 (45 min)',
+                description: 'Indoor workout: strength training or HIIT'
+            },
+            {
+                id: 'workout2',
+                title: 'Workout #2 (45 min)',
+                description: 'Outdoor workout: running, walking, cycling'
+            },
+            {
+                id: 'water',
+                title: 'Drink 1 Gallon of Water',
+                description: '3.8 liters - plain water only'
+            },
+            {
+                id: 'reading',
+                title: 'Read 10 Pages',
+                description: 'Non-fiction book (no audiobooks)'
+            },
+            {
+                id: 'photo',
+                title: 'Take Progress Photo',
+                description: 'Same time, pose, and lighting'
+            }
+        ];
+
+        // State Management
+        class ChallengeState {
+            constructor() {
+                this.loadState();
+            }
+
+            loadState() {
+                const saved = localStorage.getItem('75hard_state');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.currentDay = data.currentDay || 1;
+                    this.completedDays = data.completedDays || [];
+                    this.dailyTasks = data.dailyTasks || {};
+                } else {
+                    this.currentDay = 1;
+                    this.completedDays = [];
+                    this.dailyTasks = {};
+                }
+            }
+
+            saveState() {
+                const data = {
+                    currentDay: this.currentDay,
+                    completedDays: this.completedDays,
+                    dailyTasks: this.dailyTasks
+                };
+                localStorage.setItem('75hard_state', JSON.stringify(data));
+            }
+
+            toggleTask(taskId) {
+                const dayKey = `day${this.currentDay}`;
+                if (!this.dailyTasks[dayKey]) {
+                    this.dailyTasks[dayKey] = {};
+                }
+                this.dailyTasks[dayKey][taskId] = !this.dailyTasks[dayKey][taskId];
+                this.saveState();
+            }
+
+            isTaskCompleted(taskId, day = this.currentDay) {
+                const dayKey = `day${day}`;
+                return this.dailyTasks[dayKey]?.[taskId] || false;
+            }
+
+            isDayComplete(day = this.currentDay) {
+                const dayKey = `day${day}`;
+                return tasks.every(task => this.dailyTasks[dayKey]?.[task.id]);
+            }
+
+            completeDay() {
+                if (this.isDayComplete()) {
+                    if (!this.completedDays.includes(this.currentDay)) {
+                        this.completedDays.push(this.currentDay);
+                    }
+                    if (this.currentDay < 75) {
+                        this.currentDay++;
+                    }
+                    this.saveState();
+                    return true;
+                }
+                return false;
+            }
+
+            reset() {
+                this.currentDay = 1;
+                this.completedDays = [];
+                this.dailyTasks = {};
+                this.saveState();
+            }
+
+            getStats() {
+                return {
+                    currentDay: this.currentDay,
+                    daysCompleted: this.completedDays.length,
+                    currentStreak: this.getCurrentStreak(),
+                    completionRate: Math.round((this.completedDays.length / 75) * 100)
+                };
+            }
+
+            getCurrentStreak() {
+                let streak = 0;
+                for (let i = this.currentDay - 1; i >= 1; i--) {
+                    if (this.completedDays.includes(i)) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+                return streak;
+            }
+        }
+
+        // UI Manager
+        class UI {
+            constructor(state) {
+                this.state = state;
+                this.initializeElements();
+                this.attachEventListeners();
+                this.render();
+            }
+
+            initializeElements() {
+                this.taskList = document.getElementById('taskList');
+                this.historyGrid = document.getElementById('historyGrid');
+                this.modal = document.getElementById('modal');
+                this.infoSection = document.getElementById('infoSection');
+            }
+
+            attachEventListeners() {
+                document.getElementById('completeDay').addEventListener('click', () => this.handleCompleteDay());
+                document.getElementById('resetChallenge').addEventListener('click', () => this.handleReset());
+                document.getElementById('viewInfo').addEventListener('click', () => this.toggleInfo());
+                document.getElementById('modalCancel').addEventListener('click', () => this.closeModal());
+                document.getElementById('modalConfirm').addEventListener('click', () => this.confirmAction());
+            }
+
+            render() {
+                this.renderTasks();
+                this.renderHistory();
+                this.updateStats();
+            }
+
+            renderTasks() {
+                this.taskList.innerHTML = '';
+                tasks.forEach(task => {
+                    const isCompleted = this.state.isTaskCompleted(task.id);
+                    const taskEl = document.createElement('div');
+                    taskEl.className = `task-item ${isCompleted ? 'completed' : ''}`;
+                    taskEl.innerHTML = `
+                        <div class="checkbox"></div>
+                        <div class="task-content">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-description">${task.description}</div>
+                        </div>
+                    `;
+                    taskEl.addEventListener('click', () => {
+                        this.state.toggleTask(task.id);
+                        this.render();
+                    });
+                    this.taskList.appendChild(taskEl);
+                });
+            }
+
+            renderHistory() {
+                this.historyGrid.innerHTML = '';
+                for (let day = 1; day <= 75; day++) {
+                    const dayBox = document.createElement('div');
+                    let className = 'day-box';
+                    
+                    if (this.state.completedDays.includes(day)) {
+                        className += ' completed';
+                    }
+                    if (day === this.state.currentDay) {
+                        className += ' current';
+                    }
+                    
+                    dayBox.className = className;
+                    dayBox.innerHTML = `<div class="day-number">${day}</div>`;
+                    dayBox.title = `Day ${day}${this.state.completedDays.includes(day) ? ' - Completed' : ''}`;
+                    this.historyGrid.appendChild(dayBox);
+                }
+            }
+
+            updateStats() {
+                const stats = this.state.getStats();
+                document.getElementById('currentDay').textContent = stats.currentDay;
+                document.getElementById('dayBadge').textContent = stats.currentDay;
+                document.getElementById('daysCompleted').textContent = stats.daysCompleted;
+                document.getElementById('currentStreak').textContent = stats.currentStreak;
+                document.getElementById('completionRate').textContent = stats.completionRate + '%';
+                document.getElementById('progressPercent').textContent = stats.completionRate + '%';
+                document.getElementById('progressFill').style.width = stats.completionRate + '%';
+            }
+
+            handleCompleteDay() {
+                if (!this.state.isDayComplete()) {
+                    this.showModal(
+                        'Incomplete Day',
+                        'You haven\'t completed all tasks for today. Complete all tasks before finishing the day.',
+                        null
+                    );
+                    return;
+                }
+
+                this.showModal(
+                    'Complete Day ' + this.state.currentDay + '?',
+                    'Mark this day as complete and move to the next day? Make sure you\'ve completed all tasks!',
+                    () => {
+                        if (this.state.completeDay()) {
+                            this.showSuccessAnimation();
+                            this.render();
+                            
+                            if (this.state.currentDay > 75) {
+                                setTimeout(() => {
+                                    this.showModal(
+                                        '🎉 CHALLENGE COMPLETE! 🎉',
+                                        'Congratulations! You\'ve completed the 75 Hard Challenge! You\'ve proven your mental toughness and discipline. This is just the beginning of what you can achieve!',
+                                        null
+                                    );
+                                }, 1000);
+                            }
+                        }
+                    }
+                );
+            }
+
+            handleReset() {
+                this.showModal(
+                    'Reset Challenge?',
+                    'This will erase all your progress and start from Day 1. Are you sure you want to reset?',
+                    () => {
+                        this.state.reset();
+                        this.render();
+                    }
+                );
+            }
+
+            toggleInfo() {
+                const isVisible = this.infoSection.style.display !== 'none';
+                this.infoSection.style.display = isVisible ? 'none' : 'block';
+                if (!isVisible) {
+                    this.infoSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            showModal(title, body, confirmCallback) {
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalBody').textContent = body;
+                this.modal.classList.add('active');
+                this.confirmCallback = confirmCallback;
+
+                if (!confirmCallback) {
+                    document.getElementById('modalConfirm').style.display = 'none';
+                } else {
+                    document.getElementById('modalConfirm').style.display = 'inline-block';
+                }
+            }
+
+            closeModal() {
+                this.modal.classList.remove('active');
+                this.confirmCallback = null;
+            }
+
+            confirmAction() {
+                if (this.confirmCallback) {
+                    this.confirmCallback();
+                }
+                this.closeModal();
+            }
+
+            showSuccessAnimation() {
+                const animation = document.createElement('div');
+                animation.className = 'success-animation';
+                animation.textContent = '💪';
+                document.body.appendChild(animation);
+                setTimeout(() => animation.remove(), 1000);
+            }
+        }
+
+        // Initialize App
+        const state = new ChallengeState();
+        const ui = new UI(state);
+    </script>
+</body>
+</html>
